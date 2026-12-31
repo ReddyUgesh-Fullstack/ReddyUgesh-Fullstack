@@ -7,6 +7,9 @@ const CONFIG = {
   login: process.env.GITHUB_REPOSITORY_OWNER || "ReddyUgesh-Fullstack",
   name: "M Reddy Ugesh",
   role: "Fullstack AI Engineer",
+  email: "reddyugesh25@gmail.com",
+  linkedin: "https://www.linkedin.com/in/m-reddy-ugesh-575866251",
+  credly: "https://www.credly.com/badges/b463e8c4-37c6-4532-9fbe-04557f5c0985",
   cert: {
     title: "Claude Certified Architect \u2013 Foundations",
     issuer: "Anthropic",
@@ -236,6 +239,22 @@ function certCard(t) {
     `<text x="${W - 24}" y="34" font-size="11" text-anchor="end" fill="${t.muted}">${esc(c.issuer)} \u00b7 Issued ${esc(c.issued)} \u00b7 Valid to ${esc(c.expires)}</text>`);
 }
 
+// README is regenerated each run; ?v= busts GitHub's image cache so the cards are never stale.
+function readme(v) {
+  const pic = (name, w, alt) => `<picture><source media="(prefers-color-scheme: dark)" srcset="./cards/${name}-dark.svg?v=${v}"><img src="./cards/${name}-light.svg?v=${v}" width="${w}" alt="${esc(alt)}"></picture>`;
+  return `${pic("overview", 805, `${CONFIG.name}, ${CONFIG.role}. A 3D skyline of the past year of GitHub contributions across public and private work, with languages, activity by weekday and streaks. Updated hourly.`)}
+
+[Email](mailto:${CONFIG.email}) \u00b7 [LinkedIn](${CONFIG.linkedin}) \u00b7 [Certification](${CONFIG.credly})
+
+I build AI products end to end, from the front end and APIs to retrieval, agents and deployment. The cards on this page are generated from my GitHub activity, public and private, and refresh every hour.
+
+${pic("months", 400, "GitHub contributions per month over the past 12 months")}
+${pic("toolkit", 400, "Technologies detected across my repositories")}
+
+<a href="${CONFIG.credly}">${pic("cert", 805, `${CONFIG.cert.title}, issued by ${CONFIG.cert.issuer}`)}</a>
+`;
+}
+
 const data = await load();
 mkdirSync("cards", { recursive: true });
 for (const [mode, t] of Object.entries(THEMES)) {
@@ -244,4 +263,5 @@ for (const [mode, t] of Object.entries(THEMES)) {
   writeFileSync(`cards/toolkit-${mode}.svg`, toolkitCard(t));
   writeFileSync(`cards/cert-${mode}.svg`, certCard(t));
 }
+writeFileSync("README.md", readme(Date.now().toString(36)));
 console.log(`cards written (${data.days.length} days, ${data.languages.length} languages, toolkit: ${CONFIG.toolkit.join(", ")})`);
