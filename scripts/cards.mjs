@@ -6,9 +6,9 @@ import { writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 const CONFIG = {
   login: process.env.GITHUB_REPOSITORY_OWNER || "ReddyUgesh-Fullstack",
   name: "M Reddy Ugesh",
-  role: "Fullstack AI Engineer",
+  role: "Full-Stack AI Engineer | Claude Certified Architect",
   description:
-    "I build AI products and agents end to end, production grade. That means the React front end, Django and FastAPI services, retrieval (RAG) and tool-using agents over MCP, shipped with Docker and Azure. I focus on what makes AI hold up in production: clean APIs, evaluation, reliability, and cost and latency under real traffic. Claude Certified Architect.",
+    "I'm a Full-Stack AI Engineer with 2+ years of industry experience. I build AI products and agents end to end, at production grade, from the interface to the cloud deployment.",
   email: "reddyugesh25@gmail.com",
   linkedin: "https://www.linkedin.com/in/m-reddy-ugesh-575866251",
   credly: "https://www.credly.com/badges/b463e8c4-37c6-4532-9fbe-04557f5c0985",
@@ -20,8 +20,10 @@ const CONFIG = {
     blurb: "Design and build production-grade apps with Claude Code, the Agent SDK, the Claude API and MCP.",
     image: "assets/credly-badge.png",
   },
-  // Fallback / pinned techs, used when nothing can be detected from your repos.
-  toolkit: ["Python", "Django", "FastAPI", "TypeScript", "React", "Node.js", "PostgreSQL", "Docker", "Azure", "RAG", "MCP"],
+  // Always shown (skills that can't be detected from manifests); detected techs fill the rest.
+  pinned: ["Azure AD", "RBAC", "JWT", "OAuth", "Playwright", "RAG", "MCP"],
+  // Fallback used when nothing can be detected from your repos.
+  toolkit: ["Python", "Java", "TypeScript", "Django", "FastAPI", "Express", "React", "Next.js", "Node.js", "SQL", "Docker", "Azure"],
 };
 
 // Dependency/keyword -> label. Matched against manifests found in the repo root and common sub-folders.
@@ -37,6 +39,9 @@ const TECH = [
   ["Azure", /azure/], ["AWS", /boto3|aws-sdk|@aws-sdk/],
   ["Claude", /anthropic/], ["OpenAI", /openai/], ["LangChain", /langchain/], ["LlamaIndex", /llama[-_]index/],
   ["RAG", /faiss|chromadb|pinecone|qdrant|weaviate|pgvector|sentence-transformers/],
+  ["Playwright", /playwright/], ["JWT", /jsonwebtoken|pyjwt|simplejwt|python-jose|\bjwt\b/],
+  ["OAuth", /oauth|authlib|passport/], ["Azure AD", /msal|azure-identity|@azure\/msal|entra/],
+  ["Express", /"express"\s*:/],
   ["MCP", /@modelcontextprotocol|\bmcp\b/], ["PyTorch", /\btorch\b/], ["Pandas", /pandas/],
 ];
 const DIRS = ["", "backend/", "server/", "api/", "app/", "frontend/", "client/", "web/"];
@@ -118,7 +123,7 @@ async function load() {
     } catch (e) { console.warn("tech detection batch skipped:", String(e.message).slice(0, 200)); }
   }
   const detected = Object.entries(tech).sort((x, y) => y[1] - x[1]).map((e) => e[0]);
-  if (detected.length) CONFIG.toolkit = [...new Set([...languages.slice(0, 4).map((l) => l[0]), ...detected])].slice(0, 14);
+  if (detected.length) CONFIG.toolkit = [...new Set([...languages.slice(0, 4).map((l) => l[0]), ...detected])];
   return { days, languages };
 }
 
@@ -197,15 +202,15 @@ function overview(t, d) {
 
 // ---------- month by month ----------
 function monthsCard(t, d) {
-  const W = 400, H = 190;
+  const W = 400, H = 240;
   const map = new Map();
   d.days.forEach((x) => { const k = x.date.slice(0, 7); map.set(k, (map.get(k) || 0) + x.count); });
   const list = [...map.entries()].slice(-12), max = Math.max(...list.map((e) => e[1]), 1);
   const bars = list.map(([k, v], i) => {
-    const h = Math.max(3, Math.round((v / max) * 92)), x = 22 + i * 30.5, c = rainbow(i / Math.max(list.length - 1, 1));
-    return `<rect x="${x}" y="${152 - h}" width="22" height="${h}" rx="4" fill="${c}"><title>${k}: ${v}</title></rect>` +
-      `<text x="${x + 11}" y="${148 - h}" font-size="9.5" font-weight="600" text-anchor="middle" fill="${c}">${v}</text>` +
-      `<text x="${x + 11}" y="170" font-size="9.5" text-anchor="middle" fill="${t.muted}">${MONTHS[+k.slice(5) - 1]}</text>`;
+    const h = Math.max(3, Math.round((v / max) * 142)), x = 22 + i * 30.5, c = rainbow(i / Math.max(list.length - 1, 1));
+    return `<rect x="${x}" y="${202 - h}" width="22" height="${h}" rx="4" fill="${c}"><title>${k}: ${v}</title></rect>` +
+      `<text x="${x + 11}" y="${198 - h}" font-size="9.5" font-weight="600" text-anchor="middle" fill="${c}">${v}</text>` +
+      `<text x="${x + 11}" y="220" font-size="9.5" text-anchor="middle" fill="${t.muted}">${MONTHS[+k.slice(5) - 1]}</text>`;
   }).join("");
   return frame(W, H, t, "GitHub contributions per month over the past 12 months",
     `<text x="22" y="30" font-size="14" font-weight="700" fill="${t.text}">Month by month</text>` + bars);
@@ -213,7 +218,7 @@ function monthsCard(t, d) {
 
 // ---------- toolkit ----------
 function toolkitCard(t) {
-  const W = 400, H = 190;
+  const W = 400, H = 240;
   let x = 22, y = 48, out = "";
   for (const s of CONFIG.toolkit) {
     const w = s.length * 7.2 + 22, c = CHIP_COLORS[hash(s) % CHIP_COLORS.length];
@@ -250,6 +255,36 @@ function readme(v) {
 
 ${CONFIG.description}
 
+### What I do
+
+- Build responsive front ends with React and Next.js
+- Develop scalable back-end services in Python, Java, and Node.js using FastAPI, Django, and Express
+- Design and optimize SQL databases and data models
+- Integrate LLMs into real products, including prompt design, structured outputs, and streaming
+- Build RAG pipelines and tool-using AI agents over MCP
+- Secure apps with Azure AD, OAuth, JWT, and role-based access control (RBAC)
+- Test end to end with Playwright
+- Containerize with Docker and deploy on Azure cloud
+
+### What I focus on
+
+I focus on what makes AI hold up in production: clean APIs, evaluation, reliability, and cost and latency under real traffic.
+
+### \u{1F6E0}\uFE0F Tech Stack
+
+| Area | Technologies |
+|---|---|
+| Front end | React, Next.js |
+| Back end | Python, Java, Node.js, FastAPI, Django, Express |
+| Database | SQL |
+| AI / LLM | LLM integration, RAG, AI agents, MCP |
+| Auth & security | Azure AD, OAuth, JWT, RBAC |
+| Testing | Playwright |
+| Cloud / DevOps | Azure, Docker |
+
+\u{1F3C5} Claude Certified Architect<br>
+\u{1F52D} Currently building: production AI agents and RAG systems
+
 ${pic("months", 400, "GitHub contributions per month over the past 12 months")}
 ${pic("toolkit", 400, "Technologies detected across my repositories")}
 
@@ -258,6 +293,7 @@ ${pic("toolkit", 400, "Technologies detected across my repositories")}
 }
 
 const data = await load();
+CONFIG.toolkit = [...new Set([...CONFIG.pinned, ...CONFIG.toolkit])].slice(0, 20);
 mkdirSync("cards", { recursive: true });
 for (const [mode, t] of Object.entries(THEMES)) {
   writeFileSync(`cards/overview-${mode}.svg`, overview(t, data));
