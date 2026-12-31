@@ -8,7 +8,7 @@ const CONFIG = {
   name: "M Reddy Ugesh",
   role: "Full-Stack AI Engineer | Claude Certified Architect",
   description:
-    "I'm a Full-Stack AI Engineer with 2+ years of industry experience. I build AI products and agents end to end, at production grade, from the interface to the cloud deployment.",
+    "I'm a Full-Stack AI Engineer with 2+ years of industry experience, building AI products and agents end to end at production grade, from the interface to the cloud deployment. I build responsive front ends with React and Next.js and scalable back-end services in Python, Java, and Node.js using FastAPI, Django, and Express, backed by well-designed SQL databases and data models. I integrate LLMs into real products, including prompt design, structured outputs, and streaming, and build RAG pipelines and tool-using agents over MCP. I secure applications with Azure AD, OAuth, JWT, and role-based access control (RBAC), test end to end with Playwright, and containerize with Docker for deployment on Azure. I focus on what makes AI hold up in production: clean APIs, evaluation, reliability, and cost and latency under real traffic. Claude Certified Architect, currently building production AI agents and RAG systems.",
   email: "reddyugesh25@gmail.com",
   linkedin: "https://www.linkedin.com/in/m-reddy-ugesh-575866251",
   credly: "https://www.credly.com/badges/b463e8c4-37c6-4532-9fbe-04557f5c0985",
@@ -254,36 +254,6 @@ function readme(v) {
 [Email](mailto:${CONFIG.email}) \u00b7 [LinkedIn](${CONFIG.linkedin}) \u00b7 [Certification](${CONFIG.credly})
 
 ${CONFIG.description}
-
-### What I do
-
-- Build responsive front ends with React and Next.js
-- Develop scalable back-end services in Python, Java, and Node.js using FastAPI, Django, and Express
-- Design and optimize SQL databases and data models
-- Integrate LLMs into real products, including prompt design, structured outputs, and streaming
-- Build RAG pipelines and tool-using AI agents over MCP
-- Secure apps with Azure AD, OAuth, JWT, and role-based access control (RBAC)
-- Test end to end with Playwright
-- Containerize with Docker and deploy on Azure cloud
-
-### What I focus on
-
-I focus on what makes AI hold up in production: clean APIs, evaluation, reliability, and cost and latency under real traffic.
-
-### \u{1F6E0}\uFE0F Tech Stack
-
-| Area | Technologies |
-|---|---|
-| Front end | React, Next.js |
-| Back end | Python, Java, Node.js, FastAPI, Django, Express |
-| Database | SQL |
-| AI / LLM | LLM integration, RAG, AI agents, MCP |
-| Auth & security | Azure AD, OAuth, JWT, RBAC |
-| Testing | Playwright |
-| Cloud / DevOps | Azure, Docker |
-
-\u{1F3C5} Claude Certified Architect<br>
-\u{1F52D} Currently building: production AI agents and RAG systems
 
 ${pic("months", 400, "GitHub contributions per month over the past 12 months")}
 ${pic("toolkit", 400, "Technologies detected across my repositories")}
