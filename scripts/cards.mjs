@@ -7,6 +7,8 @@ const CONFIG = {
   login: process.env.GITHUB_REPOSITORY_OWNER || "ReddyUgesh-Fullstack",
   name: "M Reddy Ugesh",
   role: "Fullstack AI Engineer",
+  description:
+    "I build AI products and agents end to end, production grade. That means the React front end, Django and FastAPI services, retrieval (RAG) and tool-using agents over MCP, shipped with Docker and Azure. I focus on what makes AI hold up in production: clean APIs, evaluation, reliability, and cost and latency under real traffic. Claude Certified Architect.",
   email: "reddyugesh25@gmail.com",
   linkedin: "https://www.linkedin.com/in/m-reddy-ugesh-575866251",
   credly: "https://www.credly.com/badges/b463e8c4-37c6-4532-9fbe-04557f5c0985",
@@ -246,7 +248,7 @@ function readme(v) {
 
 [Email](mailto:${CONFIG.email}) \u00b7 [LinkedIn](${CONFIG.linkedin}) \u00b7 [Certification](${CONFIG.credly})
 
-I build AI products end to end, from the front end and APIs to retrieval, agents and deployment. The cards on this page are generated from my GitHub activity, public and private, and refresh every hour.
+${CONFIG.description}
 
 ${pic("months", 400, "GitHub contributions per month over the past 12 months")}
 ${pic("toolkit", 400, "Technologies detected across my repositories")}
