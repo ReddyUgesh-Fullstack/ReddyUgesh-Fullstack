@@ -82,22 +82,37 @@ async function load() {
   }
   const token = process.env.PROFILE_TOKEN || process.env.GITHUB_TOKEN;
   if (!token) throw new Error("GITHUB_TOKEN or PROFILE_TOKEN required");
-  const blobs = DIRS.flatMap((d, di) => FILES.map((f, fi) => `b${di}_${fi}: object(expression:"HEAD:${d}${f}"){ ... on Blob { text } }`)).join(" ");
-  const q = `query($login:String!){user(login:$login){
+  const mainQ = (aff) => `query($login:String!){user(login:$login){
     contributionsCollection{ contributionCalendar{ weeks{ contributionDays{ date contributionCount } } } }
-    repositories(first:100, ownerAffiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER], isFork:false, orderBy:{field:PUSHED_AT,direction:DESC}){
-      nodes{ languages(first:8, orderBy:{field:SIZE,direction:DESC}){ edges{ size node{ name } } } ${blobs} } } } }`;
-  const { user } = await gql(q, { login: CONFIG.login }, token);
+    repositories(first:100, ownerAffiliations:${aff}, isFork:false, orderBy:{field:PUSHED_AT,direction:DESC}){
+      nodes{ name owner{ login } languages(first:8, orderBy:{field:SIZE,direction:DESC}){ edges{ size node{ name } } } } } } }`;
+  let user;
+  try { ({ user } = await gql(mainQ("[OWNER,COLLABORATOR,ORGANIZATION_MEMBER]"), { login: CONFIG.login }, token)); }
+  catch (e) { // e.g. org SSO / policy blocks the token: fall back to repos you own
+    console.warn("full repo query failed, retrying with owned repos only:", String(e.message).slice(0, 200));
+    ({ user } = await gql(mainQ("[OWNER]"), { login: CONFIG.login }, token));
+  }
   const days = user.contributionsCollection.contributionCalendar.weeks
     .flatMap((w) => w.contributionDays).map((d) => ({ date: d.date, count: d.contributionCount }));
   const langs = {}, tech = {};
-  for (const r of user.repositories.nodes) {
-    for (const e of r.languages.edges) langs[e.node.name] = (langs[e.node.name] || 0) + e.size;
-    const text = Object.entries(r).filter(([k, v]) => /^b\d+_\d+$/.test(k) && v?.text).map(([, v]) => v.text).join("\n").toLowerCase();
-    for (const [label, re] of TECH) if (re.test(text)) tech[label] = (tech[label] || 0) + 1;
-  }
-  const detected = Object.entries(tech).sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+  for (const r of user.repositories.nodes) for (const e of r.languages.edges) langs[e.node.name] = (langs[e.node.name] || 0) + e.size;
   const languages = Object.entries(langs).sort((a, b) => b[1] - a[1]);
+
+  // Tech detection: small batches, and never fatal (cards still update if this part fails).
+  const blobs = DIRS.flatMap((d, di) => FILES.map((f, fi) => `b${di}_${fi}: object(expression:"HEAD:${d}${f}"){ ... on Blob { text } }`)).join(" ");
+  const repos = user.repositories.nodes.slice(0, 40);
+  for (let i = 0; i < repos.length; i += 4) {
+    const batch = repos.slice(i, i + 4);
+    const bq = `query{ ${batch.map((r, k) => `r${k}: repository(owner:${JSON.stringify(r.owner.login)}, name:${JSON.stringify(r.name)}){ ${blobs} }`).join(" ")} }`;
+    try {
+      const res = await gql(bq, {}, token);
+      for (const r of Object.values(res)) {
+        const text = Object.entries(r || {}).filter(([, v]) => v?.text).map(([, v]) => v.text).join("\n").toLowerCase();
+        for (const [label, re] of TECH) if (re.test(text)) tech[label] = (tech[label] || 0) + 1;
+      }
+    } catch (e) { console.warn("tech detection batch skipped:", String(e.message).slice(0, 200)); }
+  }
+  const detected = Object.entries(tech).sort((x, y) => y[1] - x[1]).map((e) => e[0]);
   if (detected.length) CONFIG.toolkit = [...new Set([...languages.slice(0, 4).map((l) => l[0]), ...detected])].slice(0, 14);
   return { days, languages };
 }
